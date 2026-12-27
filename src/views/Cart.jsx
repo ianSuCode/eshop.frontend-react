@@ -50,7 +50,7 @@ const Cart = () => {
         {cartItems && cartItems.map(item => (
           <div key={item.product.id}>
             <div>
-              <input type="checkbox" value={item.product.id} checked={checkedProductIds.includes(item.product.id)} onChange={(event) => handleCheckProductId(event.target.value)} />
+              <input type="checkbox" value={item.product.id} checked={checkedProductIds.includes(item.product.id)} onChange={() => handleCheckProductId(item.product.id)} />
             </div>
             <div><Link to={`/product/${item.product.id}`}>{item.product.name}</Link></div>
             <div>{item.product.price}</div>
