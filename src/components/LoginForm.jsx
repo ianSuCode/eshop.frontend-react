@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import PropTypes from 'prop-types'
 
 const LoginForm = ({ onSubmit }) => {
   const [email, setEmail] = useState('')
@@ -27,8 +26,5 @@ const LoginForm = ({ onSubmit }) => {
   )
 }
 
-LoginForm.propTypes = {
-  onSubmit: PropTypes.func.isRequired
-}
 
 export default LoginForm
