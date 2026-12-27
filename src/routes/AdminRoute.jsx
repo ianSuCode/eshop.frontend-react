@@ -1,16 +1,13 @@
 import { Navigate, Outlet } from 'react-router-dom'
-import PropTypes from 'prop-types'
 
-const AdminRoute = ({ userInfo, children }) => {
+const AdminRoute = ({ userInfo, isRestoring, children }) => {
+  // Wait for the saved session instead of sending the user to the login page
+  if (isRestoring) return <div>Loading...</div>
   if (userInfo?.roles?.includes('Admin')) {
     return children ? children : <Outlet />
   }
   return <Navigate to="/auth/login" replace />
 }
 
-AdminRoute.propTypes = {
-  userInfo: PropTypes.object,
-  children: PropTypes.node.isRequired
-}
 
 export default AdminRoute

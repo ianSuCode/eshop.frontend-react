@@ -1,6 +1,6 @@
 import { useContext } from 'react'
-import { CartContext } from '../context/CartContext'
+import { CartContext } from '../context/contexts'
 
-export default () => {
+export default function useCart() {
   return useContext(CartContext)
 }

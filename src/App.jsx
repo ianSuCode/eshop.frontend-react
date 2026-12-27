@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Routes, Route, NavLink } from 'react-router-dom'
 import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
@@ -18,15 +19,17 @@ import AdminOrders from './views/admin/AdminOrders'
 import { ProtectedRoute, AdminRoute } from './routes'
 
 function App() {
-  const { userInfo, accessToken, logout, retrieveUserInfo } = useAuth()
+  const { userInfo, accessToken, isRestoring, logout, retrieveUserInfo } = useAuth()
   const { cartItems, retrieveItems } = useCart()
-  const init = async () => {
-    if (accessToken && !userInfo) {
-      await retrieveUserInfo()
-      await retrieveItems()
+
+  // Restore the session once when the page loads with a saved token
+  useEffect(() => {
+    if (!isRestoring) return
+    const restore = async () => {
+      if (await retrieveUserInfo()) await retrieveItems()
     }
-  }
-  init()
+    restore()
+  }, [isRestoring, retrieveUserInfo, retrieveItems])
 
   const isAdmin = userInfo?.roles?.includes('Admin')
 
@@ -76,13 +79,13 @@ function App() {
             <Route path=":productId" element={<ProductDetail />} />
           </Route>
           <Route path="cart" element={<Cart />} ></Route>
-          <Route path="account" element={<ProtectedRoute userInfo={userInfo}><Account /></ProtectedRoute>} >
+          <Route path="account" element={<ProtectedRoute userInfo={userInfo} isRestoring={isRestoring}><Account /></ProtectedRoute>} >
             <Route path="profile" element={<Profile />} />
             <Route path="orders" element={<Orders />} />
           </Route>
           <Route path="user/signup" element={<Signup />} ></Route>
           <Route path="auth/login" element={<Login />} ></Route>
-          <Route path="admin" element={<AdminRoute userInfo={userInfo}><Admin /></AdminRoute>} >
+          <Route path="admin" element={<AdminRoute userInfo={userInfo} isRestoring={isRestoring}><Admin /></AdminRoute>} >
             <Route path="users" element={<AdminUsers />} />
             <Route path="orders" element={<AdminOrders />} />
           </Route>

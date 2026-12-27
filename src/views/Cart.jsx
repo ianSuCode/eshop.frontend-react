@@ -3,31 +3,32 @@ import { Link } from 'react-router-dom'
 import { useCart } from '../hooks'
 
 const Cart = () => {
-  const [checkedProductIds, setCheckedProductIds] = useState([])
-  const [totalCost, setTotalCost] = useState(0)
+  const [checkedIds, setCheckedIds] = useState([])
   const { cartItems, updateCount, clearAll, checkout } = useCart()
+
+  // Only keep ticks for items that are still in the cart
+  const checkedProductIds = checkedIds.filter(id => cartItems.some(it => it.product.id === id))
+  const totalCost = cartItems
+    .filter(it => checkedProductIds.includes(it.product.id))
+    .reduce((total, current) => total + current.product.price * current.count, 0)
 
   const handleCheckProductId = productId => {
     const index = checkedProductIds.findIndex(it => it === productId)
     const newCheckedProductIds = index > -1
       ? checkedProductIds.filter(it => it !== productId)
       : [...checkedProductIds, productId]
-    setCheckedProductIds(newCheckedProductIds)
-    const newTotalCost = cartItems
-      .filter(it => newCheckedProductIds.includes(it.product.id))
-      .reduce((total, current) => total + current.product.price * current.count, 0)
-    setTotalCost(newTotalCost)
+    setCheckedIds(newCheckedProductIds)
   }
 
   const handleClearAll = () => {
     clearAll()
-    setCheckedProductIds([])
-    setTotalCost(0)
+    setCheckedIds([])
   }
 
-  const handleCheckout = () => {
+  const handleCheckout = async () => {
     if (checkedProductIds.length > 0) {
-      checkout(checkedProductIds)
+      await checkout(checkedProductIds)
+      setCheckedIds([])
     }
   }
 
@@ -49,7 +50,7 @@ const Cart = () => {
         {cartItems && cartItems.map(item => (
           <div key={item.product.id}>
             <div>
-              <input type="checkbox" value={item.product.id} onChange={(event) => handleCheckProductId(event.target.value)} />
+              <input type="checkbox" value={item.product.id} checked={checkedProductIds.includes(item.product.id)} onChange={(event) => handleCheckProductId(event.target.value)} />
             </div>
             <div><Link to={`/product/${item.product.id}`}>{item.product.name}</Link></div>
             <div>{item.product.price}</div>

@@ -1,9 +1,6 @@
-import { createContext, useReducer } from 'react'
-import PropTypes from 'prop-types'
-
+import { useCallback, useReducer } from 'react'
 import fetchHelper from '../helpers/fetchHelper'
-
-export const CartContext = createContext()
+import { CartContext } from './contexts'
 
 const initialCartItems = []
 
@@ -30,11 +27,10 @@ const cartReducer = (cartItems, action) => {
 export const CartProvider = ({ children }) => {
   const [cartItems, dispatch] = useReducer(cartReducer, initialCartItems);
 
-  const retrieveItems = async () => {
-    console.log('retrieve cart items')
+  const retrieveItems = useCallback(async () => {
     const items = await fetchHelper.get('cart')
     dispatch({ type: 'SETUP', items })
-  }
+  }, [])
 
   const add = async (product) => {
     const itemIndex = cartItems.findIndex(it => it.product.id === product.id)
@@ -77,6 +73,3 @@ export const CartProvider = ({ children }) => {
   )
 }
 
-CartProvider.propTypes = {
-  children: PropTypes.node.isRequired
-}

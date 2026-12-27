@@ -92,7 +92,7 @@ const AdminOrders = () => {
                       <option value="processing">processing</option>
                       <option value="shipping">shipping</option>
                       <option value="done">done</option>
-                      <option value="done">cancel</option>
+                      <option value="cancel">cancel</option>
                     </select>
                   </td>
                   <td><button onClick={() => handleDelete(order.id)}>Delete</button></td>
